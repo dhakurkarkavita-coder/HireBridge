@@ -1,0 +1,11 @@
+{% extends "index.html" %}
+{% block content %}
+<form method="post" class="panel mx-auto" style="max-width:440px">
+  <h2>Create your account</h2><input type="hidden" name="csrf" value="{{session.csrf}}">
+  <input class="form-control mb-3" name="name" placeholder="Name or company name" required>
+  <input class="form-control mb-3" type="email" name="email" placeholder="Email" required>
+  <input class="form-control mb-3" type="password" name="password" placeholder="Password (6+ characters)" minlength="6" required>
+  <select class="form-select mb-3" name="role"><option>Job seeker</option><option>Employer</option></select>
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+{% endblock %}

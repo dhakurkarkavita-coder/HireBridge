@@ -1,0 +1,19 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>Find jobs</h2>
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{kw}}" placeholder="Title, skill or company"></div>
+  <div class="col-md-4"><input class="form-control" name="loc" value="{{loc}}" placeholder="Location"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="row g-3">{% for j in jobs %}
+<div class="col-md-6"><div class="panel">
+  <h5>{{j.title}} <span class="badge bg-{{'success' if j.status=='Open' else 'secondary'}}">{{j.status}}</span></h5>
+  <p>{{j.company}}, {{j.location}}<br>{{j.type}}, {{j.salary}}</p><p>{{j.description}}</p>
+  {% if j.id in applied %}<strong>Your application: {{applied[j.id]}}</strong>
+  {% elif j.status=='Open' and session.role=='Job seeker' %}
+    <form method="post" action="{{url_for('apply',jid=j.id)}}"><input type="hidden" name="csrf" value="{{session.csrf}}"><button class="btn btn-primary">Apply</button></form>
+  {% elif j.status=='Open' and not session.uid %}<a href="{{url_for('login')}}">Log in to apply</a>{% endif %}
+</div></div>
+{% else %}<p>No jobs match. Try a different keyword or location.</p>{% endfor %}</div>
+{% endblock %}

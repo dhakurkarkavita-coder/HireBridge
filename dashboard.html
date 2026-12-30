@@ -1,0 +1,40 @@
+{% extends "index.html" %}
+{% block content %}
+<h2>{{session.role}} dashboard</h2>
+<div class="row g-3 my-1">
+  <div class="col-md-5"><div class="panel"><h5>Application status</h5><canvas id="s"></canvas></div></div>
+  <div class="col-md-7"><div class="panel"><h5>Applications by job</h5><canvas id="j"></canvas></div></div>
+</div>
+{% if session.role=='Employer' %}
+<h3 class="mt-4">Your vacancies</h3>
+<ul class="list-group">{% for j in jobs %}<li class="list-group-item d-flex justify-content-between">
+  <span>{{j.title}} <span class="badge bg-{{'success' if j.status=='Open' else 'secondary'}}">{{j.status}}</span></span>
+  <a href="{{url_for('add',jid=j.id)}}">Edit or change status</a></li>{% endfor %}</ul>
+{% endif %}
+<h3 class="mt-4">Applications</h3>
+{% for a in apps %}
+<div class="panel mb-3">
+  <h5>{{a.title}} <span class="badge bg-secondary">{{a.status}}</span></h5>
+  {% if session.role=='Employer' %}
+    <a href="{{url_for('profile',uid=a.user_id)}}">{{a.candidate}}</a>
+    <form method="post" action="{{url_for('decide',aid=a.id)}}" class="row g-2 mt-1">
+      <input type="hidden" name="csrf" value="{{session.csrf}}">
+      <div class="col-md-3"><input type="date" name="idate" min="{{today}}" value="{{a.idate or ''}}" class="form-control"></div>
+      <div class="col-md-2"><input type="time" name="itime" value="{{a.itime or ''}}" class="form-control"></div>
+      <div class="col-md-4"><input name="venue" placeholder="Venue" value="{{a.venue or ''}}" class="form-control"></div>
+      <div class="col-md-3"><button class="btn btn-primary" name="action" value="Selected">Select</button>
+      <button class="btn btn-outline-danger" name="action" value="Rejected">Reject</button></div>
+    </form>
+  {% else %}<div>{{a.company}}</div>{% endif %}
+  {% if a.status=='Selected' %}<a class="btn btn-warning mt-2" href="{{url_for('download',aid=a.id)}}">Download interview letter</a>{% endif %}
+</div>
+{% else %}<p>No applications yet.</p>{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const s={{by_status|tojson}},j={{by_job|tojson}};
+new Chart(document.getElementById('s'),{type:'doughnut',data:{labels:Object.keys(s),datasets:[{data:Object.values(s),backgroundColor:['#f2a541','#0f766e','#b42318']}]}});
+new Chart(document.getElementById('j'),{type:'bar',data:{labels:Object.keys(j),datasets:[{label:'Applications',data:Object.values(j),backgroundColor:'#14213d'}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endblock %}
